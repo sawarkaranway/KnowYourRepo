@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KnowYourRepo — Semantic Codebase Explorer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i data-lucide="git-branch" class="logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>KnowYourRepo</h1>
+          <span>AI Repo Assistant</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>1. Repository Source</h3>
+        <div class="input-group">
+          <input type="text" id="repo-url" placeholder="https://github.com/user/repo" value="" />
+          <button id="btn-clone" class="btn btn-primary" title="Clone repository">
+            <i data-lucide="download"></i>
+            <span>Clone</span>
+          </button>
+        </div>
+        
+        <div id="clone-status" class="status-card idle">
+          <i data-lucide="circle-dot" class="status-icon"></i>
+          <span class="status-text">No active repository</span>
+        </div>
+
+        <button id="btn-process" class="btn btn-secondary w-full" disabled>
+          <i data-lucide="cpu"></i>
+          <span>Process & Embed Code</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <h3>2. Gemini API Credentials</h3>
+        <div class="input-wrapper">
+          <label for="api-key">Gemini API Key</label>
+          <div class="password-input">
+            <input type="password" id="api-key" placeholder="Enter API Key manually..." />
+            <button id="btn-toggle-key" class="btn-icon" title="Toggle visibility">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+          <p class="input-hint">Will override GEMINI_API_KEY environment variable. Saved locally in your browser.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="active-repo-badge hidden" id="active-repo-badge">
+          <i data-lucide="folder-git-2"></i>
+          <span id="active-repo-name">None</span>
+        </div>
+        <p class="footer-note">Designed & Built for Developers</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Navigation Tabs -->
+      <header class="app-header">
+        <nav class="tabs-nav">
+          <button class="tab-link active" data-tab="tab-chat">
+            <i data-lucide="message-square"></i>
+            <span>Chat & Explore</span>
+          </button>
+          <button class="tab-link" data-tab="tab-search">
+            <i data-lucide="search"></i>
+            <span>Code Search</span>
+          </button>
+          <button class="tab-link" data-tab="tab-readme">
+            <i data-lucide="file-text"></i>
+            <span>README Generator</span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- Viewports -->
+      <section class="tab-viewport">
+        
+        <!-- Tab 1: Chat & Explore -->
+        <div id="tab-chat" class="tab-content active">
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+              <div class="message system">
+                <div class="message-icon">
+                  <i data-lucide="sparkles"></i>
+                </div>
+                <div class="message-body">
+                  Welcome to KnowYourRepo! Input a Github repository link in the sidebar, clone it, and click "Process & Embed Code". Once finished, you can ask anything about the files, APIs, structure, or implementation patterns.
+                </div>
+              </div>
+            </div>
+            
+            <div class="chat-input-area">
+              <textarea id="chat-input" placeholder="Ask a question about the repository (e.g. 'How does authentication work here?', 'Explain the main entry point')..." rows="1"></textarea>
+              <button id="btn-chat-send" class="btn btn-primary btn-round" disabled>
+                <i data-lucide="send"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Code Search -->
+        <div id="tab-search" class="tab-content">
+          <div class="search-view">
+            <div class="search-bar-container">
+              <i data-lucide="search" class="search-bar-icon"></i>
+              <input type="text" id="search-input" placeholder="Search codebase semantically (e.g. 'cors middleware setup', 'cosine similarity function')..." />
+              <button id="btn-search" class="btn btn-primary" disabled>Search Code</button>
+            </div>
+
+            <div id="search-results" class="search-results-list">
+              <div class="search-empty-state">
+                <i data-lucide="code-2" class="empty-icon"></i>
+                <h3>Start Searching</h3>
+                <p>Input a semantic query to locate specific code structures, algorithms, or configurations across all files.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: README Generator -->
+        <div id="tab-readme" class="tab-content">
+          <div class="readme-view">
+            <div class="readme-header">
+              <h2>README.md Generator</h2>
+              <div class="readme-actions">
+                <button id="btn-readme-generate" class="btn btn-primary" disabled>
+                  <i data-lucide="sparkles"></i>
+                  <span>Generate README</span>
+                </button>
+                <button id="btn-readme-copy" class="btn btn-secondary" disabled>
+                  <i data-lucide="copy"></i>
+                  <span>Copy Markdown</span>
+                </button>
+                <button id="btn-readme-download" class="btn btn-secondary" disabled>
+                  <i data-lucide="download-cloud"></i>
+                  <span>Download file</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="readme-workspace">
+              <!-- Raw Markdown Panel -->
+              <div class="readme-panel">
+                <div class="panel-header">
+                  <span>Markdown Editor</span>
+                </div>
+                <textarea id="readme-markdown" placeholder="Your generated README.md markdown content will appear here..."></textarea>
+              </div>
+
+              <!-- HTML Live Preview Panel -->
+              <div class="readme-panel">
+                <div class="panel-header">
+                  <span>Live Preview</span>
+                </div>
+                <div id="readme-preview" class="readme-preview-content markdown-body">
+                  <div class="preview-empty">
+                    <i data-lucide="eye" class="empty-icon"></i>
+                    <h3>No Preview Available</h3>
+                    <p>Click "Generate README" to generate a professional documentation template based on the cloned codebase.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- Lucide Initiation -->
+  <script>
+    lucide.createIcons();
+  </script>
+  <!-- Main Script -->
+  <script src="index.js"></script>
+</body>
+</html>
